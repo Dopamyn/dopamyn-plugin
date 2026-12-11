@@ -20,15 +20,20 @@ Updates do not run automatically: run `/plugin marketplace update dopamyn`, or t
 
 ## What you get
 
-The plugin adds the Dopamyn connector (`https://mcp.dopamyn.ai/mcp`) and eight skills:
+The plugin adds the Dopamyn connector (`https://mcp.dopamyn.ai/mcp`) and thirteen skills:
 
 | Skill | Use it to |
 |---|---|
 | `daily-replies` | Triage replies to your DM campaigns and send approved answers |
+| `live-review` | Go through the DM inbox with Claude, one reply at a time: easy threads first, you answer approve, edit, skip or thread, and each approved reply is sent with its CRM tags, stage and note |
+| `reply-drafts` | Run on a Claude schedule: for every DM thread that waits for an answer, draft a reply in the account's reply persona (or decide on no reply) and save it on the thread in Dopamyn's inbox. Nothing is sent; you edit and send from the inbox |
+| `lead-replies` | Answer one conversation with a lead: read the thread, research the person, estimate how likely they are to convert, pick one move and draft the reply in the sending account's persona |
+| `dm-writing` | Write one first DM to one person: check nobody in your workspace has messaged them or has them queued, research them, draft in the sender's persona and self-check; save your corrections as workspace rules |
 | `competitor-leads` | Turn a competitor's audience into a list and a DM campaign |
 | `keyword-leads` | Reach people posting about a keyword |
+| `tweet-keyword-expansion` | Learn the words people really post about a topic or event, test each one on sample posts, and use the strong ones in a tweet search or an agent |
 | `icp-builder` | Turn one sentence about your ideal customers into a tested ICP and an Outreach Agent that finds new ones every day |
-| `outreach-agents` | Set up an always-on Outreach Agent from a recipe (for example your competitors' audience), and add, remove, pause or replace its Stream Agents |
+| `outreach-agents` | Set up an always-on Outreach Agent from a recipe (for example your competitors' audience), add, remove, pause or replace its Intent Streams, suggest new ones, and write and test its lead prompt on its real leads |
 | `weekly-report` | Write a weekly outreach report |
 | `agent-dms` | Schedule a Claude job that researches each new lead of an Outreach Agent, or each new member of a live list, and writes its DM in the sending account's persona; a Claude-written Auto DM campaign sends them at your daily cap |
 | `background-dms` | Set up a campaign Dopamyn researches and writes in the background: for each person it answers your questions from their profile and posts, leaves out people who do not qualify, and writes the DM in the sending account's persona. You tune the brief on sample people first; nothing to schedule in Claude. |

@@ -5,6 +5,10 @@ description: Set up an Auto DM campaign that Dopamyn researches and writes in th
 
 # Background DMs: Dopamyn researches and writes each DM
 
+## Plan note
+
+These tools depend on the workspace's plan: `get_dm_replies`, `list_dm_campaigns`, `check_dm_reach`, `launch_dm_campaign`, `preview_dm_drafts`, `set_dm_campaign_status`, `get_dm_campaign`, `update_dm_campaign`, `cancel_dm_campaign`, `list_campaign_drafts_for_review`, `review_campaign_draft`, `list_my_lists`, `get_list`, `get_inbox_status`, `get_agents`, `update_agent`, `get_workspace_profile`, `generate_account_dm_persona`, `analyze_x_account`. If one of them is neither in your tool list nor loadable through tool search, the plan does not include it (Enterprise plan only). Skip every step that needs it, do the steps that remain, and tell the user once that those steps are on the Enterprise plan. Never call a tool that is not in your tool list and cannot be loaded through tool search, and never retry it.
+
 Requires an active Dopamyn subscription. If a tool says one is required, stop and pass that on to the user.
 
 What this sets up: one **campaign Dopamyn writes** (`launch_dm_campaign(drafted_by_dopamyn=true, brief=...)`). About 30 minutes before each person's DM is due, Dopamyn:
@@ -45,9 +49,9 @@ If it is not clear which the user wants, ask once: "Should I write each DM here 
    - If a draft reads wrong, change `offer`, `goal` or `tone`. The voice itself comes from the sender's persona, not the brief.
    - `status` "needs_review" means the campaign would hold that DM for a person. Fix the brief until most samples are "ready".
    - If research did not finish for someone, call again for them: what was found is kept.
-5. **Check the reach.** For a list: `check_dm_reach(view="list", list_short_id=<it>, sender_handles=[...], skip_already_messaged_days=D)`. For handles: `check_dm_reach(view="handles", ...)`. Show the reachable count and the sends left (`get_dm_usage` if the user asks what is left).
+5. **Check the reach.** For a list: `check_dm_reach(view="list", list_short_id=<it>, sender_handles=[...], skip_already_messaged_days=D)`. For handles: `check_dm_reach(view="handles", ...)`. If the launch will use `exclude_messaged_scope="all"` (after the user's yes), pass the same scope here. Show the reachable count and the sends left (`get_dm_usage` if the user asks what is left).
 6. **Get the user's yes on one block.** Show together: the people (count and a sample), the sending accounts, the start and the gap between sends, the skip window, the whole brief with its `research_instructions`, the 3-5 samples from step 4, and these two sentences: "Dopamyn researches each person and writes their DM about 30 minutes before it sends. You will not see each DM first; ones its quality check is unsure of wait for your review." For a live list or an agent's lead list with `keep_in_sync`, add: "It keeps messaging new people until it is paused." Go on only after the user agrees to that block.
-7. **Launch.** `launch_dm_campaign(drafted_by_dopamyn=true, brief=<the brief>, list_short_id=<it>` or `handles=[...], sender_handles=[...], skip_already_messaged_days=D, campaign_name="<name>")`, with `keep_in_sync="new_only"` or `"current_and_new"` for a live list. If it answers that research is not available right now, nothing was launched: tell the user, and offer to launch without `research_instructions` or to try later. If it answers `does_not_fit`, show the numbers and let the user choose. If the result is uncertain, do not retry: call `list_dm_campaigns` first.
+7. **Launch.** `launch_dm_campaign(drafted_by_dopamyn=true, brief=<the brief>, list_short_id=<it>` or `handles=[...], sender_handles=[...], skip_already_messaged_days=D, campaign_name="<name>")`, with `keep_in_sync="new_only"` or `"current_and_new"` for a live list. Add `exclude_messaged_scope="all"` only when the user said yes to skipping people any of their connected accounts messaged in the window (useful when several accounts DM the same market). If it answers that research is not available right now, nothing was launched: tell the user, and offer to launch without `research_instructions` or to try later. If it answers `does_not_fit`, show the numbers and let the user choose. If the result is uncertain, do not retry: call `list_dm_campaigns` first.
 8. **Hand over.** Tell the user the campaign and its link (`url`), how many DMs are scheduled, when the first is due, and how to check on it or stop it (below).
 
 ## Check on it
@@ -56,6 +60,7 @@ If it is not clear which the user wants, ask once: "Should I write each DM here 
 - `get_dm_campaign(view="research")`: what was found per person, with the answers to the user's questions. `decision="left_out"` lists who was left out and why. This is also the answer to "which of my leads are on Jupiter?" for the people researched so far.
 - `get_dm_campaign(view="recipients", status="writing")`: people whose DM is not written yet. `status="skipped"` shows who got no DM and why.
 - Drafts held for review: `list_campaign_drafts_for_review(campaign_id=...)`. Show each draft, the person and why it is held. `review_campaign_draft(action="approve")` sends a real DM: get the user's yes for that one draft, with the exact final text. Never approve in a loop. A held draft that nobody reviews expires and is not sent.
+- For a list: `get_list(list_short_id=<it>, view="drafts")` lists the DMs not sent yet, held for review first, then queued, then being written.
 - Replies arrive like any campaign's: `get_dm_replies`.
 
 ## Change or stop
@@ -63,7 +68,7 @@ If it is not clear which the user wants, ask once: "Should I write each DM here 
 - Change what it looks for or writes: `update_dm_campaign(action="edit_brief", brief={<only the fields to change>})`. Preview the change first with `preview_dm_drafts` and get the user's yes. People whose DM is not written yet follow the new brief; DMs already written or sent keep their text. Name only the fields you change: one left out keeps its value. `research_instructions=""` turns research off, so never send it empty unless the user asked for that.
 - Pause: `set_dm_campaign_status(action="pause")`. Safe to do at once when the user asks. Resume sends the held DMs, so get the user's yes first.
 - Stop for good: `cancel_dm_campaign` after the user confirms the campaign by name.
-- Senders, the people of a campaign, or a rerun: these are changed in the Dopamyn app for a campaign Dopamyn writes (`campaign_app_only`).
+- Senders, the people of a campaign, or a rerun: these are changed in the Dopamyn app for a campaign Dopamyn writes (`campaign_app_only`). A new name works: `update_dm_campaign(action="rename", campaign_id=..., name=...)`.
 
 ## A one-off question about a few people
 

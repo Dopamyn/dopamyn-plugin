@@ -5,6 +5,10 @@ description: Turn a competitor's audience into a Dopamyn DM campaign - find peop
 
 # Competitor leads
 
+## Plan note
+
+These tools depend on the workspace's plan: `send_dm`, `list_dm_campaigns`, `check_dm_reach`, `launch_dm_campaign`, `set_dm_campaign_status`, `get_dm_campaign`, `update_dm_campaign`, `create_list`, `get_workspace_profile`, `propose_profile_update`, `generate_account_dm_persona`, `find_competitor_audience`, `search_x_accounts`, `start_x_search`, `get_x_search`, `get_competitors`, `update_competitors`, `analyze_x_account`, `get_list`. If one of them is neither in your tool list nor loadable through tool search, the plan does not include it (Enterprise plan only). Skip every step that needs it, do the steps that remain, and tell the user once that those steps are on the Enterprise plan. Never call a tool that is not in your tool list and cannot be loaded through tool search, and never retry it.
+
 Requires an active Dopamyn subscription. If a tool says one is required, stop and pass that on to the user.
 
 First call `get_workspace_profile` (once per conversation): take competitors from `competitors.md` first, then the saved ones from `get_competitors`; judge leads against `icp.md`; and write the DM in the voice of `dm-persona.md` and the sending account's persona (`get_workspace_profile(account_handle=<the sender>)`), the workspace persona filling what the account's does not cover. A Claude-written campaign is stricter: each of its drafts needs the sender's own `dm-persona.md` (step 6). Its 'Rules from the user' override the targeting and drafting choices below. They never lift an approval: send, launch or approve only after the user's yes.
@@ -15,18 +19,21 @@ First call `get_workspace_profile` (once per conversation): take competitors fro
    - If none are saved, or the user names one that is not, ask the user first, then call `update_competitors(action="add", handles=[<the accounts>])`. Each added account starts a paid follower fetch, so its followers can take a while to appear.
    - To read a saved Common Followers list instead of the competitors, call `find_competitor_audience(view="watchlists")` and pass its `watchlist` value to the `followers`, `mentioners` and `presets` views only. The `engagers` view and `start_x_search` do not take it.
    - To see which audience is worth it, call `find_competitor_audience(view="presets")` once. It counts each audience card of the Competitors page (investors, creators, people who work in crypto, ...).
+   - To see how a competitor grew and which posts drove its jumps, call `analyze_x_account(view="growth", handle=<the competitor>, period="90d")`.
 2. Collect the leads. Use one or more:
    - `find_competitor_audience(view="engagers", competitor_handle=<the competitor>, days=30, exclude_my_followers=true)`. These people talk to the competitor, so they are the warmest.
    - `find_competitor_audience(view="mentioners", days=30, exclude_my_followers=true)`. These people mention several competitors.
    - `find_competitor_audience(view="followers", exclude_my_followers=true)`. These people follow several competitors. Pass `preset` for one audience card.
    - For the people who reposted, quoted or replied to a few of the competitor's posts: ask the user first, because it is a paid job, then call `start_x_search(kind="engagement", post_urls=[<the post links>])` and follow it with `get_x_search(view="job", kind="engagement", job_id=<the job_id>)` until `done`. The job saves the people as a list: go to step 5 with its `list_short_id`.
 3. Filter the leads with the user's goal in mind. Filter in the call where you can: the same filters as `search_x_accounts` (`entity_types`, `professions`, `ranges`, `exclude`, ...) keep the count honest.
+   - `org_relations` keeps people with a link to an organization (`works_at`, `investor`, `board_advisor`, `community`, `x_affiliate`); `exclude={"org_relations": ["project_account"]}` drops accounts that are projects. Follower and following lists from `start_x_search` do not take it.
    - Drop accounts with fewer than 100 followers unless the user wants small accounts.
    - Drop obvious projects, bots and news accounts if the user wants people.
    - Show the user the top 20 with the `why` line, and the count you kept.
 4. After the user agrees, save the list with a clear name, for example "Rival engagers - Oct 2026":
    - the kept handles: `create_list(name=<the name>, handles=[<the kept handles>])`;
    - or, from a `followers` search over the saved competitors (no `watchlist`, or `watchlist="competitors"`), everyone it matches, not only the rows shown: `create_list(name=<the name>, source="competitor_followers", filters=<the result's list_filters>)`. `list_filters` is null for a named list and for `mentioners`: save those results from the kept handles. Add `list_type="dynamic"` for a live list that picks up new matches. Tell the user which one you save.
+   - For whom to reach next, `get_list(view="creators", list_short_id=<the list>)` shows the creators the list's people follow, and `get_list(view="popular", list_short_id=<the list>)` the accounts they engage.
 5. Agree the sending accounts and the skip window with the user, then call `check_dm_reach(view="list", list_short_id=<the new list>, sender_handles=[...], skip_already_messaged_days=D)`. Show:
    - reachable people, people on the Block list, people already messaged
    - sends left this month (`credits.left`)
