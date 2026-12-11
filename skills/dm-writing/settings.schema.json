@@ -83,7 +83,7 @@
     },
     {
       "quote": "A person on the Block list gets no DM.",
-      "rule": "Never DM a person on the Block list; only pass `override_block_list_for` after the user says to send to them anyway."
+      "rule": "Never DM a person on the Block list. Only the user can take someone off it, in the Dopamyn app."
     },
     {
       "quote": "Retry a send whose result is uncertain.",

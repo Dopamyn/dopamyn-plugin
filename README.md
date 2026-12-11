@@ -40,6 +40,13 @@ The plugin adds the Dopamyn connector (`https://mcp.dopamyn.ai/mcp`) and thirtee
 
 In a chat, and in a Claude-written campaign, Claude writes every DM itself, in the sending account's persona from your workspace profile (the workspace persona fills what it does not cover; a Claude-written campaign needs the account's own `accounts/<x_id>/dm-persona.md`). For 10 people or fewer you approve each exact message before it is sent. More people get a campaign: your own text or variants, or a Claude-written campaign that you approve once as one block (the people, the sending accounts, the daily cap, the start time and 3-5 sample DMs; ask to see every DM if you want). Dopamyn then schedules the DMs and applies the gap, daily cap, cooldown and skips. With `agent-dms`, the scheduled job adds a DM for each new lead or list member without asking per DM, up to the day's room. Every DM spends one credit (your monthly plan credits, then purchased credits), the same as a send from the Dopamyn app. When a campaign does not fit in your credits now, Claude shows you the numbers and the choices and waits for yours.
 
+## Opt-outs and the DM Block list
+
+- **Who gets DMs.** Dopamyn is for business outreach on X: brands and projects message public X accounts, mostly creators, founders and other projects, from their own connected X account. Every DM goes through X's own DM settings: a person who closed their DMs to accounts they do not follow cannot be reached.
+- **Opt-outs are honoured everywhere.** When a person replies asking not to be contacted, Dopamyn classifies the reply as an opt-out and adds them to the workspace's DM Block list automatically. Campaigns, sequences, Outreach Agents and single `send_dm` sends all check the Block list before each DM, and a DM already queued to that person is skipped.
+- **Claude cannot override or clear opt-outs.** No tool in this plugin sends to a person on the Block list, takes a person off it or turns the check off. Only a person in the Dopamyn app can take someone off the Block list.
+- **Every DM needs a person's approval.** Claude shows the exact message, the recipient and the sending account before a send, and a campaign's people, senders and daily cap before launch.
+
 ## Layout
 
 | File | Read by |

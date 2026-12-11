@@ -88,7 +88,7 @@ One move, toward the goal:
 - **Stated a need**: tie the offer to that need and their moment.
 - **Acknowledged**: one line that asks nothing new; no link, no new offer.
 - **Declined**: a short, gracious close, door open, no pitch.
-- **Opted out**: draft nothing. Offer the Block list; only if the user says yes, call `update_block_list(action="block", handles=[<the handle>])`.
+- **Opted out**: draft nothing and send nothing more. Dopamyn adds an opt-out reply to the Block list automatically; if `get_block_list(view="check")` does not show them yet, call `update_block_list(action="block", handles=[<the handle>])` and tell the user.
 
 Offers per band come from `pitch.md` and its rules. Where they say nothing, offer only the next step; ask the user before anything more (a trial, a discount). When what is sold is paid, a Low-band lead hears early that it is paid; never imply it is free.
 
@@ -118,7 +118,7 @@ Only a clear yes to that exact draft is approval: "do them all" before the user 
 
 ## 8. After approval
 
-- Call `send_dm(action="reply", account=<the account's X id>, conversation_id=<the conversation id>, message=<the approved text>)` for each approved draft, one at a time. If it answers that the person is on the DM Block list, ask the user; only if they say to send anyway, call again with `override_block_list_for` set to that handle. If a send result is uncertain, tell the user to check the conversation on X. Each send spends one credit: the month's plan credits first, then purchased credits.
+- Call `send_dm(action="reply", account=<the account's X id>, conversation_id=<the conversation id>, message=<the approved text>)` for each approved draft, one at a time. If it answers that the person is on the DM Block list, do not send; tell the user (only they can take a person off it, in the Dopamyn app). If a send result is uncertain, tell the user to check the conversation on X. Each send spends one credit: the month's plan credits first, then purchased credits.
 - Offer one CRM block (stage, note, tags) and only after the user's yes:
   - `update_contact(action="set_stage", contact_id=<it>, stage=<a stage from get_crm_setup>)`, or `add_to_leads(person=<the lead's x_id>, add_to_pipeline=true, stage=<it>)` when `in_crm` is false. A stage is a state, not a hope: a sent calendar link is not a booked call.
   - `update_contact(action="add_timeline_note", contact_id=<it>, note="SCORE <YYYY-MM-DD> | <band> (estimate) | Dope <n> | location <value> (<confirmed/likely/unknown>) | intent <level> | signals <strong/some/none> | GOAL: <goal> | <one-line context>")`, under 300 characters (a timeline read shows no more).

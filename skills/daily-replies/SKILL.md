@@ -26,9 +26,9 @@ For the whole inbox, not only campaign replies: call `get_inbox_status`, then `l
    - When the reply carries a `conversation_id`, call `send_dm(action="reply", account=<the reply's sender_x_id>, conversation_id=<the reply's conversation_id>, message=<the approved text>)`.
    - Otherwise call `send_dm(action="new_chat", account=<the reply's sender>, to_handle=<the reply's recipient>, message=<the approved text>)`.
    - A code token in the draft (for example `{{invite_code}}`) becomes the person's own code when the DM goes out. Tell the user so when you show the draft. If the send answers that no code is left or that the person already redeemed theirs, nothing went out: tell the user and redraft without the token.
-   - If the tool answers that the person is on the DM Block list, ask the user. Only if they say to send to them anyway, call it again with `override_block_list_for` set to that person's handle.
+   - If the tool answers that the person is on the DM Block list, do not send. Tell the user; only they can take a person off the Block list, in the Dopamyn app.
    - After each answer is sent, offer the `lead-replies` step 8 CRM block (stage, SCORE note, `conv-*` tag), and make those calls only if the user agrees.
-7. For each opt_out reply, do not answer. Tell the user, and offer to add the person to the Block list. Only if the user says yes, call `update_block_list(action="block", handles=[<the reply's recipient>])`.
+7. For each opt_out reply, do not answer and send nothing more to the person. Dopamyn adds them to the Block list automatically; tell the user. If `get_block_list(view="check")` does not show them yet, call `update_block_list(action="block", handles=[<the reply's recipient>])`.
 8. For not_interested replies, suggest no answer, or one short thank-you if the user wants it.
 9. If `next_cursor` is not null, tell the user that more replies are waiting.
 

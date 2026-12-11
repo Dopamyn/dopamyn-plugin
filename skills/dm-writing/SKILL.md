@@ -101,7 +101,7 @@ Show, together:
 The user can edit the draft. The text they approve, with their edits, is the text you send. If you change anything after their yes, show it again and get a new yes. Then:
 
 1. `send_dm(action="new_chat", account=<the sender>, to_handle=<the handle>, message=<the approved text>)`. It runs the account's eligibility check first and refuses, without sending, when the account cannot send now.
-2. If the tool answers that the person is on the DM Block list, ask the user. Only if they say to send to them anyway, call it again with `override_block_list_for` set to that person's handle.
+2. If the tool answers that the person is on the DM Block list, do not send. Tell the user; only they can take a person off the Block list, in the Dopamyn app.
 3. Report what was sent, from which account, and that replies arrive in the inbox (`daily-replies`).
 
 Each send spends one credit: the month's plan credits first, then purchased credits. The research reads spend none. If the user asks what is left, show `get_dm_usage`.

@@ -128,8 +128,8 @@
       "rule": "Never send in a run without the user present: list the drafts instead."
     },
     {
-      "quote": "only if they say to send anyway, call again with `override_block_list_for` set to that handle",
-      "rule": "Only pass `override_block_list_for` after the user says to send to that person anyway."
+      "quote": "If it answers that the person is on the DM Block list, do not send",
+      "rule": "Never send to a person on the DM Block list, even when the user asks: only they can take someone off it, in the Dopamyn app."
     },
     {
       "quote": "A stage with `is_lost` true needs its own yes",
